@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arsh — Python Backend & AI Systems Developer</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23818CF8'/%3E%3Cstop offset='100%25' stop-color='%2322D3EE'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='%230A0D16'/%3E%3Crect x='32' y='32' width='36' height='36' rx='6' fill='none' stroke='url(%23g)' stroke-width='7' transform='rotate(45 50 50)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0D16; --glass:rgba(17,24,39,0.55); --glass-hover:rgba(24,32,51,0.75);
+    --border:rgba(249,250,251,0.09); --border-hover:rgba(129,140,248,0.45);
+    --primary:#6366F1; --primary-soft:#818CF8; --accent:#22D3EE;
+    --text:#F9FAFB; --text-dim:#9CA3AF; --text-faint:#64707F;
+    --success:#34D399;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{ scroll-behavior:smooth; }
+  body{ background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; font-size:15px; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  .display{ font-family:'Space Grotesk',sans-serif; }
+  .mono{ font-family:'JetBrains Mono',monospace; }
+  a{ color:inherit; text-decoration:none; }
+  .glass{ background:var(--glass); border:1px solid var(--border); border-radius:16px; backdrop-filter:blur(18px); }
+
+  #particle-canvas{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+  .bg-aurora{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(ellipse 60% 40% at 15% 0%, rgba(99,102,241,0.18), transparent 60%),
+      radial-gradient(ellipse 50% 35% at 90% 15%, rgba(34,211,238,0.1), transparent 60%);
+  }
+
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 32px; background:rgba(10,13,22,0.7); backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-logo{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:16px; }
+  .nav-links{ display:flex; gap:28px; font-size:13.5px; color:var(--text-dim); }
+  .nav-links a:hover{ color:var(--text); }
+
+  .hero{ position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:100px 24px 40px; text-align:center; }
+  .hero-eyebrow{
+    display:inline-flex; align-items:center; gap:7px; font-size:12.5px; color:var(--accent);
+    background:rgba(34,211,238,0.08); border:1px solid rgba(34,211,238,0.22); padding:6px 15px; border-radius:20px; margin-bottom:30px;
+    opacity:0; animation:fadeUp 0.6s ease forwards;
+  }
+  .hero-name{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:58px; letter-spacing:-0.02em; margin-bottom:8px; }
+  .hero-name .letter{ display:inline-block; opacity:0; animation:letterIn 0.4s ease forwards; }
+  .hero-title{
+    font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:22px; margin-bottom:22px;
+    background:linear-gradient(135deg,var(--primary-soft),var(--accent)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+    opacity:0; animation:fadeUp 0.6s ease 1.1s forwards;
+  }
+  .hero p{ color:var(--text-dim); font-size:16.5px; line-height:1.65; max-width:560px; margin:0 auto 36px; opacity:0; animation:fadeUp 0.6s ease 1.3s forwards; }
+  .hero-ctas{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; opacity:0; animation:fadeUp 0.6s ease 1.5s forwards; }
+  @keyframes fadeUp{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:translateY(0); } }
+  @keyframes letterIn{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:translateY(0); } }
+
+  .btn-primary{
+    background:linear-gradient(135deg,var(--primary),#4F46E5); color:#fff; border:none;
+    padding:13px 26px; border-radius:10px; font-weight:600; font-size:14px;
+    box-shadow:0 8px 24px rgba(99,102,241,0.35); transition:transform .18s, box-shadow .18s;
+  }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 12px 30px rgba(99,102,241,0.5); }
+  .btn-ghost{
+    background:rgba(249,250,251,0.05); border:1px solid var(--border); color:var(--text);
+    padding:13px 26px; border-radius:10px; font-weight:600; font-size:14px; transition:background .18s, border-color .18s;
+  }
+  .btn-ghost:hover{ background:rgba(249,250,251,0.09); border-color:var(--border-hover); }
+
+  section{ position:relative; z-index:1; max-width:1000px; margin:0 auto; padding:70px 24px; }
+  .section-eyebrow{ color:var(--accent); font-size:12px; text-transform:uppercase; letter-spacing:0.12em; text-align:center; margin-bottom:12px; }
+  .section-title{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:32px; text-align:center; margin-bottom:44px; }
+
+  .reveal{ opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.visible{ opacity:1; transform:translateY(0); }
+
+  .about-grid{ display:grid; grid-template-columns:1.3fr 1fr; gap:40px; align-items:start; }
+  @media (max-width:760px){ .about-grid{ grid-template-columns:1fr; } }
+  .timeline{ position:relative; padding-left:28px; }
+  .timeline::before{ content:''; position:absolute; left:6px; top:6px; bottom:6px; width:2px; background:linear-gradient(180deg,var(--primary),var(--accent)); }
+  .timeline-item{ position:relative; margin-bottom:28px; }
+  .timeline-item::before{
+    content:''; position:absolute; left:-28px; top:4px; width:11px; height:11px; border-radius:50%;
+    background:var(--bg); border:2px solid var(--accent);
+  }
+  .timeline-year{ font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--accent); margin-bottom:3px; }
+  .timeline-title{ font-weight:600; font-size:15px; }
+  .focus-card{ padding:26px; }
+  .focus-card-title{ font-weight:600; font-size:15px; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+  .focus-list{ display:flex; flex-direction:column; gap:10px; }
+  .focus-list li{ list-style:none; color:var(--text-dim); font-size:13.5px; display:flex; align-items:center; gap:9px; }
+  .focus-list .dot{ width:6px; height:6px; border-radius:50%; background:var(--accent); flex-shrink:0; }
+
+  .skills-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; }
+  .skill-group{ padding:20px; transition:border-color .2s, transform .2s; }
+  .skill-group:hover{ border-color:var(--border-hover); transform:translateY(-2px); }
+  .skill-group-title{ font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-faint); margin-bottom:10px; }
+  .skill-list{ display:flex; flex-wrap:wrap; gap:6px; }
+  .skill-pill{ font-size:12px; padding:4px 10px; border-radius:6px; background:rgba(249,250,251,0.04); color:var(--text-dim); border:1px solid var(--border); transition:background .15s, color .15s; }
+  .skill-pill:hover{ background:rgba(129,140,248,0.12); color:var(--primary-soft); }
+
+  .project-card{ padding:32px; margin-bottom:22px; transition:transform .25s, border-color .25s; transform-style:preserve-3d; }
+  .project-card:hover{ border-color:var(--border-hover); transform:perspective(800px) rotateX(1deg) rotateY(-1deg) translateY(-3px); }
+  .project-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:14px; }
+  .project-name{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:22px; margin-bottom:4px; }
+  .project-tagline{ color:var(--text-dim); font-size:13.5px; }
+  .project-status{ display:inline-flex; align-items:center; gap:6px; font-size:11.5px; padding:4px 11px; border-radius:20px; background:rgba(52,211,153,0.1); color:var(--success); white-space:nowrap; }
+  .project-status .dot{ width:5px; height:5px; border-radius:50%; background:currentColor; }
+  .project-desc{ color:var(--text-dim); font-size:14px; line-height:1.65; margin-bottom:16px; }
+  .project-tags{ display:flex; flex-wrap:wrap; gap:7px; margin-bottom:22px; }
+  .tag{ font-size:11px; padding:4px 10px; border-radius:6px; background:rgba(129,140,248,0.1); color:var(--primary-soft); border:1px solid rgba(129,140,248,0.2); }
+  .project-links{ display:flex; gap:10px; flex-wrap:wrap; }
+  .link-btn{ display:inline-flex; align-items:center; gap:7px; font-size:13px; font-weight:600; padding:9px 16px; border-radius:9px; border:1px solid var(--border); transition:border-color .15s, background .15s; }
+  .link-btn:hover{ border-color:var(--border-hover); background:rgba(249,250,251,0.04); }
+  .link-btn.primary{ background:linear-gradient(135deg,var(--primary),#4F46E5); border:none; color:#fff; }
+  .link-btn.disabled{ opacity:0.45; cursor:default; pointer-events:none; }
+
+  .arch-diagram{ display:flex; flex-direction:column; align-items:center; gap:0; }
+  .arch-node{
+    padding:14px 26px; border-radius:10px; font-family:'JetBrains Mono',monospace; font-size:13px;
+    margin:6px 0; opacity:0; transform:scale(0.9);
+  }
+  .arch-node.visible{ opacity:1; transform:scale(1); transition:opacity .5s ease, transform .5s ease; }
+  .arch-node.frontend{ background:rgba(129,140,248,0.12); border:1px solid rgba(129,140,248,0.3); color:var(--primary-soft); }
+  .arch-node.api{ background:rgba(34,211,238,0.1); border:1px solid rgba(34,211,238,0.28); color:var(--accent); }
+  .arch-node.data{ background:rgba(249,250,251,0.04); border:1px solid var(--border); color:var(--text-dim); }
+  .arch-connector{ width:2px; height:24px; background:linear-gradient(180deg,var(--primary),var(--accent)); opacity:0.5; }
+  .arch-branch{ display:flex; gap:50px; align-items:flex-start; }
+  .arch-branch-col{ display:flex; flex-direction:column; align-items:center; }
+
+  .github-embed{ display:flex; flex-direction:column; align-items:center; gap:16px; }
+  .github-embed img{ max-width:100%; border-radius:12px; }
+
+  .contact{ text-align:center; padding-bottom:90px; }
+  .contact-links{ display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-top:24px; }
+
+  footer{ text-align:center; padding:30px; color:var(--text-faint); font-size:12px; border-top:1px solid var(--border); position:relative; z-index:1; }
+
+  @media (max-width:640px){
+    .hero-name{ font-size:38px; }
+    .nav-links{ display:none; }
+    .arch-branch{ flex-direction:column; align-items:center; gap:16px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+<div class="bg-aurora"></div>
+
+<nav>
+  <div class="nav-logo">Arsh</div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#projects">Projects</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <a class="btn-ghost" style="padding:8px 16px; font-size:13px;" href="mailto:arshh.rajputtt@gmail.com">Get in touch</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow">✨ Open to Software Engineer roles</div>
+  <h1 class="hero-name" id="hero-name"></h1>
+  <div class="hero-title">Python Backend Engineer · AI Systems Developer</div>
+  <p>I build scalable backend systems, AI-powered SaaS products, and intelligent automation platforms — from cross-service auth to real RAG pipelines to GitHub-integrated automation.</p>
+  <div class="hero-ctas">
+    <a class="btn-primary" href="#projects">View Projects</a>
+    <a class="btn-ghost" href="#contact">Contact Me</a>
+  </div>
+</div>
+
+<section id="about">
+  <div class="section-eyebrow">Background</div>
+  <div class="section-title reveal">About Me</div>
+  <div class="about-grid">
+    <div class="timeline reveal">
+      <div class="timeline-item">
+        <div class="timeline-year">2019 – 2023</div>
+        <div class="timeline-title">B.Tech, Computer Science — Inderprastha Engineering College (AKTU)</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">Mar 2025 – Mar 2026</div>
+        <div class="timeline-title">Backend Developer Intern — AS Technologies</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2026</div>
+        <div class="timeline-title">Building AI-powered SaaS products — Vynera &amp; Diffly</div>
+      </div>
+    </div>
+    <div class="glass focus-card reveal">
+      <div class="focus-card-title">🚀 Current Focus</div>
+      <ul class="focus-list">
+        <li><span class="dot"></span>Backend Engineering</li>
+        <li><span class="dot"></span>AI Agents &amp; RAG Systems</li>
+        <li><span class="dot"></span>SaaS Architecture</li>
+        <li><span class="dot"></span>Distributed Systems</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="section-eyebrow">Toolbox</div>
+  <div class="section-title reveal">Skills</div>
+  <div class="skills-grid reveal">
+    <div class="glass skill-group">
+      <div class="skill-group-title">Languages</div>
+      <div class="skill-list"><span class="skill-pill">Python</span><span class="skill-pill">SQL</span></div>
+    </div>
+    <div class="glass skill-group">
+      <div class="skill-group-title">Backend</div>
+      <div class="skill-list">
+        <span class="skill-pill">FastAPI</span><span class="skill-pill">Flask</span>
+        <span class="skill-pill">REST APIs</span><span class="skill-pill">JWT</span>
+        <span class="skill-pill">OAuth</span><span class="skill-pill">Async/Await</span>
+      </div>
+    </div>
+    <div class="glass skill-group">
+      <div class="skill-group-title">AI &amp; Automation</div>
+      <div class="skill-list">
+        <span class="skill-pill">LLM Integration</span><span class="skill-pill">RAG</span>
+        <span class="skill-pill">Webhooks</span>
+      </div>
+    </div>
+    <div class="glass skill-group">
+      <div class="skill-group-title">Databases</div>
+      <div class="skill-list">
+        <span class="skill-pill">PostgreSQL</span><span class="skill-pill">MySQL</span>
+        <span class="skill-pill">Redis</span><span class="skill-pill">pgvector</span>
+      </div>
+    </div>
+    <div class="glass skill-group">
+      <div class="skill-group-title">Tools &amp; DevOps</div>
+      <div class="skill-list">
+        <span class="skill-pill">Git</span><span class="skill-pill">Docker</span>
+        <span class="skill-pill">GitHub Actions</span><span class="skill-pill">Linux</span>
+      </div>
+    </div>
+    <div class="glass skill-group">
+      <div class="skill-group-title">Frontend</div>
+      <div class="skill-list">
+        <span class="skill-pill">React</span><span class="skill-pill">TypeScript</span>
+        <span class="skill-pill">Tailwind</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="section-eyebrow">Featured Work</div>
+  <div class="section-title reveal">Projects</div>
+
+  <div class="glass project-card reveal">
+    <div class="project-top">
+      <div>
+        <div class="project-name">🤖 Vynera</div>
+        <div class="project-tagline">AI Workspace Platform</div>
+      </div>
+      <span class="project-status"><span class="dot"></span>Built &amp; Verified</span>
+    </div>
+    <p class="project-desc">
+      A multi-tenant SaaS platform for creating and managing AI employees — configured agents with their own
+      knowledge base, memory, and human-approval workflow. Two independently deployable backend services with
+      cross-service JWT verification, real RAG with cited sources via pgvector, streaming chat, and a full
+      audit trail for every AI-generated decision.
+    </p>
+    <div class="project-tags">
+      <span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">PostgreSQL</span>
+      <span class="tag">pgvector</span><span class="tag">React</span><span class="tag">TypeScript</span>
+      <span class="tag">Docker</span><span class="tag">RAG</span>
+    </div>
+    <div class="project-links">
+      <a class="link-btn primary disabled" title="Live demo deployment in progress">Live Demo — Coming Soon</a>
+      <a class="link-btn" href="https://github.com/arshhrajputtt-codes/Vynera" target="_blank" rel="noreferrer">GitHub</a>
+    </div>
+  </div>
+
+  <div class="glass project-card reveal">
+    <div class="project-top">
+      <div>
+        <div class="project-name">⚡ Diffly</div>
+        <div class="project-tagline">Automated Pull Request Reviews</div>
+      </div>
+      <span class="project-status"><span class="dot"></span>Built &amp; Verified</span>
+    </div>
+    <p class="project-desc">
+      An AI code reviewer that lives inside the GitHub workflow. Verifies incoming webhooks with HMAC-SHA256
+      signature checking, fetches real PR diffs and file context via the GitHub API, generates a review with
+      an LLM, and posts it back as an actual PR comment — tested end-to-end against a real repository.
+    </p>
+    <div class="project-tags">
+      <span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">GitHub API</span>
+      <span class="tag">Webhooks</span><span class="tag">React</span><span class="tag">TypeScript</span>
+    </div>
+    <div class="project-links">
+      <a class="link-btn primary disabled" title="Live demo deployment in progress">Live Demo — Coming Soon</a>
+      <a class="link-btn" href="https://github.com/arshhrajputtt-codes/Diffly-Automated-Pull-Request-Reviews" target="_blank" rel="noreferrer">GitHub</a>
+    </div>
+  </div>
+
+  <div class="glass project-card reveal">
+    <div class="project-top">
+      <div>
+        <div class="project-name">💼 Job Portal Backend</div>
+        <div class="project-tagline">Production-style job portal API</div>
+      </div>
+      <span class="project-status"><span class="dot"></span>Built &amp; Verified</span>
+    </div>
+    <p class="project-desc">
+      JWT authentication and Google OAuth login, role-based access control for job seekers, recruiters, and
+      admins, email verification, and resume upload/storage. Background jobs run through Celery and Redis,
+      with a pytest suite covering auth and core flows in CI.
+    </p>
+    <div class="project-tags">
+      <span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">PostgreSQL</span>
+      <span class="tag">Redis</span><span class="tag">Celery</span><span class="tag">Docker</span>
+    </div>
+    <div class="project-links">
+      <a class="link-btn" href="https://github.com/arshhrajputtt-codes/job-portal-backend" target="_blank" rel="noreferrer">GitHub</a>
+    </div>
+  </div>
+</section>
+
+<section id="architecture">
+  <div class="section-eyebrow">How Vynera Fits Together</div>
+  <div class="section-title reveal">Architecture</div>
+  <div class="glass reveal" style="padding:44px 24px;">
+    <div class="arch-diagram">
+      <div class="arch-node frontend">React + TypeScript</div>
+      <div class="arch-connector"></div>
+      <div class="arch-node api">FastAPI (identity-service + core-service)</div>
+      <div class="arch-connector"></div>
+      <div class="arch-branch">
+        <div class="arch-branch-col">
+          <div class="arch-node data">PostgreSQL + pgvector</div>
+        </div>
+        <div class="arch-branch-col">
+          <div class="arch-node data">Redis</div>
+          <div class="arch-connector"></div>
+          <div class="arch-node data">Background Jobs</div>
+          <div class="arch-connector"></div>
+          <div class="arch-node data">LLM / RAG</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="github-activity">
+  <div class="section-eyebrow">Open Source</div>
+  <div class="section-title reveal">GitHub Activity</div>
+  <div class="github-embed reveal">
+    <img src="https://github-readme-streak-stats.herokuapp.com/?user=arshhrajputtt-codes&theme=midnight-purple&hide_border=true&background=00000000" alt="GitHub streak" loading="lazy">
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="section-eyebrow">Let's talk</div>
+  <div class="section-title reveal">Get in Touch</div>
+  <p style="color:var(--text-dim); max-width:480px; margin:0 auto;" class="reveal">
+    Open to Software Engineer / Backend Developer roles. Reach out directly or find me on GitHub.
+  </p>
+  <div class="contact-links reveal">
+    <a class="btn-primary" href="mailto:arshh.rajputtt@gmail.com">arshh.rajputtt@gmail.com</a>
+    <a class="btn-ghost" href="https://github.com/arshhrajputtt-codes" target="_blank" rel="noreferrer">GitHub</a>
+    <a class="btn-ghost" href="tel:+919310881975">+91-9310881975</a>
+  </div>
+</section>
+
+<footer>© 2026 Arsh Rajput — Python Backend Engineer. Built with plain HTML/CSS/JS, hosted free on GitHub Pages.</footer>
+
+<script>
+  const name = "ARSH RAJPUT";
+  const heroName = document.getElementById('hero-name');
+  [...name].forEach((ch, i) => {
+    const span = document.createElement('span');
+    span.className = 'letter';
+    span.textContent = ch === ' ' ? '\u00A0' : ch;
+    span.style.animationDelay = (0.5 + i * 0.045) + 's';
+    heroName.appendChild(span);
+  });
+
+  const revealEls = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => revealObserver.observe(el));
+
+  const archNodes = document.querySelectorAll('.arch-node');
+  const archObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        archNodes.forEach((node, i) => {
+          setTimeout(() => node.classList.add('visible'), i * 150);
+        });
+        archObserver.disconnect();
+      }
+    });
+  }, { threshold: 0.3 });
+  if (archNodes.length) archObserver.observe(archNodes[0].closest('.glass'));
+
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const PARTICLE_COUNT = window.innerWidth < 640 ? 35 : 70;
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      r: Math.random() * 1.5 + 0.5,
+    });
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+      if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(129, 140, 248, 0.5)';
+      ctx.fill();
+    });
+
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 130) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(34, 211, 238, ${0.15 * (1 - dist / 130)})`;
+          ctx.lineWidth = 0.6;
+          ctx.stroke();
+        }
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }
+  animate();
+</script>
+
+</body>
+</html>
